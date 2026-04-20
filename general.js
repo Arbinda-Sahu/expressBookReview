@@ -1,52 +1,76 @@
 const axios = require('axios');
 
-// Get all books using async callback function
+// Get all books using async/await
 async function getAllBooks() {
   try {
     const response = await axios.get('http://localhost:5000/');
-    console.log(response.data);
+
+    if (response.status === 200) {
+      console.log('All Books:');
+      console.log(response.data);
+    }
   } catch (error) {
-    console.error(error.message);
+    if (error.response) {
+      console.log(`Error: ${error.response.status} - ${error.response.statusText}`);
+    } else {
+      console.log(`Error: ${error.message}`);
+    }
   }
 }
 
-// Search by ISBN using Promises
+// Get book by ISBN using Promises
 function getBookByISBN(isbn) {
   axios
     .get(`http://localhost:5000/isbn/${isbn}`)
     .then((response) => {
+      console.log(`Book with ISBN ${isbn}:`);
       console.log(response.data);
     })
     .catch((error) => {
-      console.error(error.message);
+      if (error.response) {
+        console.log(`Error: ${error.response.status} - Book not found`);
+      } else {
+        console.log(`Error: ${error.message}`);
+      }
     });
 }
 
-// Search by Author using async/await
+// Get book by Author using async/await
 async function getBookByAuthor(author) {
   try {
     const response = await axios.get(
-      `http://localhost:5000/author/${author}`
+      `http://localhost:5000/author/${encodeURIComponent(author)}`
     );
+
+    console.log(`Books by ${author}:`);
     console.log(response.data);
   } catch (error) {
-    console.error(error.message);
+    if (error.response) {
+      console.log(`Error: ${error.response.status} - Author not found`);
+    } else {
+      console.log(`Error: ${error.message}`);
+    }
   }
 }
 
-// Search by Title using Promises
+// Get book by Title using Promises
 function getBookByTitle(title) {
   axios
-    .get(`http://localhost:5000/title/${title}`)
+    .get(`http://localhost:5000/title/${encodeURIComponent(title)}`)
     .then((response) => {
+      console.log(`Book titled "${title}":`);
       console.log(response.data);
     })
     .catch((error) => {
-      console.error(error.message);
+      if (error.response) {
+        console.log(`Error: ${error.response.status} - Title not found`);
+      } else {
+        console.log(`Error: ${error.message}`);
+      }
     });
 }
 
-// Example calls
+// Example function calls
 getAllBooks();
 getBookByISBN(1);
 getBookByAuthor('Chinua Achebe');
